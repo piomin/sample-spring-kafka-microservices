@@ -1,6 +1,6 @@
 services:
   broker:
-    image: apache/kafka:4.1.1
+    image: apache/kafka:4.4.0
     restart: always
     container_name: broker
     ports:
