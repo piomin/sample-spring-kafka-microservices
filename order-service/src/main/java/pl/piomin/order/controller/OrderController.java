@@ -1,5 +1,8 @@
 package pl.piomin.order.controller;
 
+import io.github.springwolf.bindings.kafka.annotations.KafkaAsyncOperationBinding;
+import io.github.springwolf.core.asyncapi.annotations.AsyncOperation;
+import io.github.springwolf.core.asyncapi.annotations.AsyncPublisher;
 import org.apache.kafka.streams.StoreQueryParameters;
 import org.apache.kafka.streams.state.KeyValueIterator;
 import org.apache.kafka.streams.state.QueryableStoreTypes;
@@ -35,6 +38,10 @@ public class OrderController {
     }
 
     @PostMapping
+    @AsyncPublisher(operation = @AsyncOperation(
+            channelName = "orders",
+            description = "Sends a new Order with status NEW to start the saga"))
+    @KafkaAsyncOperationBinding
     public Order create(@RequestBody Order order) {
         order.setId(id.incrementAndGet());
         template.send("orders", order.getId(), order);
@@ -56,8 +63,9 @@ public class OrderController {
                 .store(StoreQueryParameters.fromNameAndType(
                         "orders",
                         QueryableStoreTypes.keyValueStore()));
-        KeyValueIterator<Long, Order> it = store.all();
-        it.forEachRemaining(kv -> orders.add(kv.value));
+        try (KeyValueIterator<Long, Order> it = store.all()) {
+            it.forEachRemaining(kv -> orders.add(kv.value));
+        }
         return orders;
     }
 }

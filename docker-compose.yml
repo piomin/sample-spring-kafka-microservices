@@ -1,24 +1,30 @@
-version: "3.8"
 services:
   broker:
-    image: moeenz/docker-kafka-kraft:latest
+    image: apache/kafka:4.1.1
     restart: always
     container_name: broker
     ports:
       - "9092:9092"
     environment:
-      KRAFT_CONTAINER_HOST_NAME: broker
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@broker:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
     networks:
       - kafka-net
 
   order-service:
     image: sample-spring-kafka-microservices/order-service:1.0-SNAPSHOT
+    depends_on:
+      - broker
     ports:
       - "8080"
-    links:
-      - broker
     environment:
       SPRING_PROFILES_ACTIVE: docker
     networks:
@@ -26,7 +32,7 @@ services:
 
   payment-service:
     image: sample-spring-kafka-microservices/payment-service:1.0-SNAPSHOT
-    links:
+    depends_on:
       - broker
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -35,7 +41,7 @@ services:
 
   stock-service:
     image: sample-spring-kafka-microservices/stock-service:1.0-SNAPSHOT
-    links:
+    depends_on:
       - broker
     environment:
       SPRING_PROFILES_ACTIVE: docker

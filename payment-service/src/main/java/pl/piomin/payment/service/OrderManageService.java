@@ -11,7 +11,7 @@ import pl.piomin.payment.repository.CustomerRepository;
 @Service
 public class OrderManageService {
 
-    private static final String SOURCE = "payment";
+    private static final String SOURCE = "PAYMENT";
     private static final Logger LOG = LoggerFactory.getLogger(OrderManageService.class);
     private CustomerRepository repository;
     private KafkaTemplate<Long, Order> template;

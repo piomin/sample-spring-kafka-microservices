@@ -11,6 +11,19 @@ spring.kafka:
       spring.json.trusted.packages: "*"
     state-dir: /tmp/kafka-streams/
 
+springwolf:
+  enabled: true
+  docket:
+    base-package: pl.piomin.order
+    info:
+      title: ${spring.application.name}
+      version: 1.0.0
+      description: Order events published by order-service
+    servers:
+      kafka:
+        protocol: kafka
+        host: ${spring.kafka.bootstrap-servers:localhost:9092}
+
 spring.output.ansi.enabled: ALWAYS
 
 logging.pattern.console: "%clr(%d{HH:mm:ss.SSS}){blue} %clr(---){faint} %clr([%15.15t]){yellow} %clr(:){red} %clr(%m){faint}%n"
