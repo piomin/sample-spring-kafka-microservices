@@ -3,7 +3,6 @@ package pl.piomin.stock;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -23,8 +22,13 @@ public class StockApp {
         SpringApplication.run(StockApp.class, args);
     }
 
-    @Autowired
-    OrderManageService orderManageService;
+    private final OrderManageService orderManageService;
+    private final ProductRepository repository;
+
+    public StockApp(OrderManageService orderManageService, ProductRepository repository) {
+        this.orderManageService = orderManageService;
+        this.repository = repository;
+    }
 
     @KafkaListener(id = "orders", topics = "orders", groupId = "stock")
     public void onEvent(Order o) {
@@ -34,9 +38,6 @@ public class StockApp {
         else
             orderManageService.confirm(o);
     }
-
-    @Autowired
-    private ProductRepository repository;
 
     @PostConstruct
     public void generateData() {

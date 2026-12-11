@@ -20,7 +20,7 @@ There are three microservices: \
 
 Here's the diagram with our architecture:
 
-![image](https://raw.githubusercontent.com/piomin/sample-spring-kafka-microservices/master/arch.png)
+![image](https://raw.githubusercontent.com/piomin/sample-spring-kafka-microservices/master/docs/arch.png)
 
 (1) `order-service` send a new `Order` -> `status == NEW` \
 (2) `payment-service` and `stock-service` receive `Order` and handle it by performing a local transaction on the data \
@@ -38,37 +38,29 @@ This is the best option for development and testing. You'll run Kafka locally an
 
 ### Step 1: Download and Install Kafka
 
-1. Download Kafka 3.8.0 from [Apache Kafka Downloads](https://kafka.apache.org/downloads)
+1. Download Kafka 4.1.1 from [Apache Kafka Downloads](https://kafka.apache.org/downloads)
 2. Extract the archive to a folder, e.g., `C:\kafka`
 3. Verify the installation by checking for `bin\windows\` and `config\` directories
 
-### Step 2: Start Zookeeper
-Zookeeper is required for Kafka to coordinate brokers and manage metadata.
+Kafka 4.x runs in KRaft mode only, so Zookeeper is not needed.
 
+### Step 2: Format Storage and Start Kafka
 1. Open **PowerShell** and navigate to your Kafka directory:
    ```powershell
    cd C:\kafka
    ```
-2. Start Zookeeper:
+2. Generate a cluster ID and format the log directory (needed only once):
    ```powershell
-   .\bin\windows\zookeeper-server-start.bat .\config\zookeeper.properties
+   $id = .\bin\windows\kafka-storage.bat random-uuid
+   .\bin\windows\kafka-storage.bat format --standalone -t $id -c .\config\server.properties
    ```
-3. Keep this terminal open. You should see logs indicating Zookeeper is running on port 2181.
+3. Start the Kafka broker:
+   ```powershell
+   .\bin\windows\kafka-server-start.bat .\config\server.properties
+   ```
+4. Keep this terminal open. You should see logs indicating Kafka is running on `localhost:9092`.
 
-### Step 3: Start Kafka Server
-In a **new PowerShell terminal**, navigate to your Kafka directory:
-```powershell
-cd C:\kafka
-```
-
-Start the Kafka broker:
-```powershell
-.\bin\windows\kafka-server-start.bat .\config\server.properties
-```
-
-Keep this terminal open. You should see logs indicating Kafka is running on `localhost:9092`.
-
-### Step 4: Clone and Build the Project
+### Step 3: Clone and Build the Project
 
 1. Clone the repository:
    ```powershell
@@ -81,7 +73,7 @@ Keep this terminal open. You should see logs indicating Kafka is running on `loc
    mvn clean install
    ```
 
-### Step 5: Start Each Microservice
+### Step 4: Start Each Microservice
 Open **three separate PowerShell terminals** from the project root directory:
 
 **Terminal 1 - Start Order Service:**
@@ -105,7 +97,7 @@ mvn spring-boot:run
 
 All three services should connect to Kafka on `localhost:9092` and show startup logs without errors.
 
-### Step 6: Test the Microservices
+### Step 5: Test the Microservices
 
 Once all services are running, you can test the APIs using **Postman**.
 
@@ -141,7 +133,7 @@ http://localhost:8080/orders
 
 ### Troubleshooting
 
-- **Kafka connection error**: Ensure Zookeeper and Kafka are running on ports 2181 and 9092 respectively
+- **Kafka connection error**: Ensure Kafka is running on port 9092
 - **Port already in use**: Check if another app is using port 8080 or 9092. Stop it or modify `server.port` in `application.yml`
 - **ClassNotFoundException in stock-service**: Ensure `jackson-databind` dependency is uncommented in `stock-service/pom.xml`
 - **Service startup issues**: Check logs in each terminal for detailed error messages

@@ -4,7 +4,6 @@ import jakarta.annotation.PostConstruct;
 import net.datafaker.Faker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -24,8 +23,13 @@ public class PaymentApp {
         SpringApplication.run(PaymentApp.class, args);
     }
 
-    @Autowired
-    OrderManageService orderManageService;
+    private final OrderManageService orderManageService;
+    private final CustomerRepository repository;
+
+    public PaymentApp(OrderManageService orderManageService, CustomerRepository repository) {
+        this.orderManageService = orderManageService;
+        this.repository = repository;
+    }
 
     @KafkaListener(id = "orders", topics = "orders", groupId = "payment")
     public void onEvent(Order o) {
@@ -35,9 +39,6 @@ public class PaymentApp {
         else
             orderManageService.confirm(o);
     }
-
-    @Autowired
-    private CustomerRepository repository;
 
     @PostConstruct
     public void generateData() {

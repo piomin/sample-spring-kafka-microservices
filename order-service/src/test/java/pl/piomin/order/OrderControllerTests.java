@@ -16,6 +16,7 @@ import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @EmbeddedKafka(topics = {"orders"},
@@ -45,5 +46,12 @@ public class OrderControllerTests {
         assertNotNull(rec);
         assertNotNull(rec.value());
 //        assertEquals(1, rec.value().getId());
+    }
+
+    @Test
+    void asyncApiDocs() {
+        String docs = restTemplate.getForObject("/springwolf/docs", String.class);
+        assertNotNull(docs);
+        assertTrue(docs.contains("\"orders\""), docs);
     }
 }
