@@ -63,8 +63,9 @@ public class OrderController {
                 .store(StoreQueryParameters.fromNameAndType(
                         "orders",
                         QueryableStoreTypes.keyValueStore()));
-        KeyValueIterator<Long, Order> it = store.all();
-        it.forEachRemaining(kv -> orders.add(kv.value));
+        try (KeyValueIterator<Long, Order> it = store.all()) {
+            it.forEachRemaining(kv -> orders.add(kv.value));
+        }
         return orders;
     }
 }

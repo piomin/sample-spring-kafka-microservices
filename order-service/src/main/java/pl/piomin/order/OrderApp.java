@@ -66,7 +66,7 @@ public class OrderApp {
         stream.join(
                         builder.stream("stock-orders"),
                         orderManageService::confirm,
-                        JoinWindows.of(Duration.ofSeconds(10)),
+                        JoinWindows.ofTimeDifferenceAndGrace(Duration.ofSeconds(10), Duration.ofSeconds(30)),
                         StreamJoined.with(Serdes.Long(), orderSerde, orderSerde))
                 .peek((k, o) -> LOG.info("Output: {}", o))
                 .to("orders");

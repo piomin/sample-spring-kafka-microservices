@@ -11,7 +11,7 @@ import pl.piomin.stock.repository.ProductRepository;
 @Service
 public class OrderManageService {
 
-    private static final String SOURCE = "stock";
+    private static final String SOURCE = "STOCK";
     private static final Logger LOG = LoggerFactory.getLogger(OrderManageService.class);
     private ProductRepository repository;
     private KafkaTemplate<Long, Order> template;
